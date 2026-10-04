@@ -18,7 +18,7 @@ Other versions and other distros are not supported. The scripts check the OS and
 **1. Get the repo.**
 
 ```bash
-git clone https://github.com/sheastech/OBS.git ~/OBS
+git clone https://github.com/learnlinuxforwork/OBS.git ~/OBS
 cd ~/OBS
 ```
 
