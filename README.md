@@ -1,8 +1,80 @@
 # OBS
 
-OBS Studio setup for recording videos to upload to YouTube, tuned for this machine and webcam.
+My OBS Studio setup for recording 1080p60 videos to upload to YouTube.
+One command installs OBS and the Intel GPU drivers, then restores every setting.
 
-## Hardware
+## Supported operating systems
+
+| Operating system | Setup script | How OBS is installed | Status |
+|---|---|---|---|
+| **Ubuntu 26.04 LTS** | `setup/ubuntu-26.04.sh` | Official OBS PPA (`ppa:obsproject/obs-studio`) | ✅ Tested on this machine |
+| **Red Hat Enterprise Linux 10.2** | `setup/rhel-rocky-10.sh` | Flatpak from Flathub | ⚠️ Not yet tested on real hardware |
+| **Rocky Linux 10** | `setup/rhel-rocky-10.sh` | Flatpak from Flathub | ⚠️ Not yet tested on real hardware |
+
+Other versions and other distros are not supported. The scripts check the OS and stop if it doesn't match.
+
+## Quick start (new install)
+
+**1. Get the repo.**
+
+```bash
+git clone https://github.com/sheastech/OBS.git ~/OBS
+cd ~/OBS
+```
+
+**2. Run the script for your OS.** Make sure OBS is closed first.
+
+```bash
+./setup/ubuntu-26.04.sh
+```
+
+```bash
+./setup/rhel-rocky-10.sh
+```
+
+**3. Open OBS.** On RHEL or Rocky, start it with `flatpak run com.obsproject.Studio`.
+
+**4. Finish two steps by hand.** Logins aren't stored in this repo, so you need to:
+- connect YouTube under **Settings → Stream**
+- choose your screen in the **Screen Capture** source when OBS asks
+
+If the Intel GPU encoder isn't detected, rerun the script with `--cpu-encoder`. That records with x264 on the CPU instead.
+
+## What each script does
+
+| Step | Ubuntu 26.04 | RHEL 10.2 / Rocky 10 |
+|---|---|---|
+| Installs OBS | `obs-studio` from the OBS PPA | `com.obsproject.Studio` from Flathub |
+| Installs Intel GPU encoding | `intel-media-va-driver-non-free`, `libmfx-gen1.2` | Flatpak `org.freedesktop.Platform.VAAPI.Intel` extension |
+| Config location | `~/.config/obs-studio` | `~/.var/app/com.obsproject.Studio/config/obs-studio` |
+| Audio encoder | FDK AAC 320 kbps | FFmpeg AAC 320 kbps (Flatpak OBS has no FDK) |
+| Keeps existing logins | Yes | Yes |
+| Backs up the old config first | Yes, to `~/obs-config-before-restore-*.tar.gz` | Yes, to `~/obs-config-before-restore-*.tar.gz` |
+
+## The backup file
+
+`backup/obs-config-backup-2026-10-04-nosecrets.tar.gz` is a full copy of the working config, with secrets removed.
+
+It contains:
+- the profile and recording settings
+- the scene, mic filters and webcam source
+- the UI layout and plugin settings
+
+Removed for safety:
+- the YouTube login
+- the stream key
+- the WebSocket password (OBS generates a new one)
+- the screen-capture permission token
+
+Your home folder is stored as `@HOME@` and filled in when the backup is restored, so it works for any username.
+
+You can also restore it on its own, without installing anything:
+
+```bash
+./setup/restore-config.sh ~/.config/obs-studio
+```
+
+## Hardware this is tuned for
 
 | Part | Details |
 |---|---|
@@ -10,72 +82,26 @@ OBS Studio setup for recording videos to upload to YouTube, tuned for this machi
 | CPU | 12th Gen Intel Core i5-1240P (Alder Lake, 16 threads) |
 | GPU | Intel Iris Xe (Alder Lake-P GT2), integrated |
 | RAM | 64 GB |
-| Display | 1920×1080 @ 60 Hz (eDP-1) |
-| Webcam + mic | NexiGo N960E FHD Webcam (USB ID `3443:960e`), USB 2.0 |
-| OS | Ubuntu 26.04.1 LTS, kernel 7.0, Wayland, PipeWire 1.6 |
-| OBS | 32.2.0 |
+| Display | 1920×1080 @ 60 Hz |
+| Webcam + mic | **NexiGo N960E FHD Webcam** (USB ID `3443:960e`), USB 2.0 |
+
+The mic and webcam sources point at the NexiGo by its device name. With a different camera or mic, reselect them in the source properties.
 
 ## Settings
 
-### Video
-- Base and output: **1920×1080 @ 60 fps** (no downscaling)
-- Color: NV12, Rec. 709, partial range
-
-### Recording
-- Output mode: Advanced, format **Hybrid MP4** (crash-safe, uploads directly to YouTube)
-- Encoder: **QuickSync H.264** (`obs_qsv11_v2`) on the Iris Xe
-  - CQP 20, target usage TU4 (balanced), profile High, keyframe every 2 s, 3 B-frames
-- Audio: libfdk AAC **320 kbps**, 48 kHz stereo
-- Saved to `~/Videos`
-
-### Microphone (NexiGo built-in mic)
-Filter chain on the *Audio Input Capture* source, in order:
-1. Noise Suppression: RNNoise
-2. Gain: +15.5 dB
-3. Compressor: 4:1 ratio, −18 dB threshold, 6 ms attack, 60 ms release
-4. Limiter: −1 dB
-
-The mixer volume slider is at 0 dB. Measured loudness is about −17 LUFS with peaks around −3 dBFS.
-
-### Webcam (NexiGo N960E)
-- Source: **Video Capture Device (V4L2)**, not the PipeWire camera source (beta)
-- Device: `/dev/v4l/by-id/usb-Generic_NexiGo_N960E_FHD_Webcam_200901010001-video-index0`
-  (the stable name, so it doesn't pick up the laptop's built-in Chicony camera)
-- Format: **MJPEG 1920×1080 @ 60 fps**, buffering off
+| Area | Setting |
+|---|---|
+| Video | 1920×1080 base and output, 60 fps, NV12, Rec. 709 partial range |
+| Recording | Hybrid MP4 (crash-safe), saved to `~/Videos` |
+| Video encoder | Intel QuickSync H.264: CQP 20, TU4 (balanced), High profile, 2 s keyframes, 3 B-frames |
+| Audio | 320 kbps AAC, 48 kHz stereo |
+| Mic filters | RNNoise noise suppression → Gain +15.5 dB → Compressor (4:1, −18 dB) → Limiter (−1 dB) |
+| Mic level | Mixer at 0 dB, about −17 LUFS with peaks around −3 dBFS |
+| Webcam | V4L2 source, **MJPEG 1920×1080 @ 60 fps**, buffering off |
 
 ## Lessons learned
 
-- **VAAPI/QuickSync missing**: OBS only offered x264 until the Intel media driver was installed.
-  ```bash
-  sudo apt install intel-media-va-driver-non-free libmfx-gen1.2 vainfo
-  ```
-  The Iris Xe can encode H.264 and HEVC in hardware, but not AV1.
-- **QSV quality setting**: OBS's QuickSync encoder reads `qpi`/`qpp`/`qpb` from the encoder JSON, not `cqp`.
-  Setting only `cqp` silently gives QP 23.
-- **Choppy audio**: a default noise gate stacked with an expander and upward compressor chattered on
-  the mic's noise floor. Fixed by switching to RNNoise → gain → compressor → limiter.
-- **Laggy webcam / lip sync off**: uncompressed (YUY2) 1080p over USB 2.0 is limited to 5 fps.
-  MJPEG runs at 60 fps. The recording then measured within ±30 ms of the audio.
-
-## Install
-
-Close OBS first, then:
-
-```bash
-./install.sh
-```
-
-The script:
-- backs up your current config
-- copies in the profile, encoder settings and scene
-- keeps any existing YouTube login and stream key
-
-## Not included
-
-These are deliberately left out of this repo:
-- YouTube account tokens
-- the stream key
-- the OBS WebSocket password
-- the PipeWire screen-capture restore token
-
-After a fresh install, reconnect your account under **Settings → Stream**, and pick the screen again in the Screen Capture source.
+- **No GPU encoding:** OBS only offered x264 until the Intel media driver was installed. The Iris Xe can encode H.264 and HEVC in hardware, but not AV1.
+- **QuickSync quality ignored:** OBS reads `qpi`/`qpp`/`qpb` from the encoder settings, not `cqp`. Setting only `cqp` silently gives quality 23.
+- **Choppy audio:** a default noise gate stacked with an expander kept cutting in and out on the mic's background noise. Fixed by switching to RNNoise → gain → compressor → limiter.
+- **Laggy webcam and lip sync off:** uncompressed 1080p over USB 2.0 tops out at 5 fps. Switching to MJPEG gives 60 fps, and the measured sync offset dropped to within ±30 ms.
