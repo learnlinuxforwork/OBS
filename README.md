@@ -105,3 +105,9 @@ The mic and webcam sources point at the NexiGo by its device name. With a differ
 - **QuickSync quality ignored:** OBS reads `qpi`/`qpp`/`qpb` from the encoder settings, not `cqp`. Setting only `cqp` silently gives quality 23.
 - **Choppy audio:** a default noise gate stacked with an expander kept cutting in and out on the mic's background noise. Fixed by switching to RNNoise → gain → compressor → limiter.
 - **Laggy webcam and lip sync off:** uncompressed 1080p over USB 2.0 tops out at 5 fps. Switching to MJPEG gives 60 fps, and the measured sync offset dropped to within ±30 ms.
+
+## Contributors
+
+| Contributor | Role |
+|---|---|
+| **Shea's Tech** ([@sheastech](https://github.com/sheastech)) | Owner and maintainer, hardware testing |
