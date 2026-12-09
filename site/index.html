@@ -47,6 +47,9 @@
   blockquote { margin: 16px 0; padding: 12px 16px; border-left: 4px solid var(--accent);
                background: var(--quote-bg); border-radius: 0 8px 8px 0; font-weight: 600; }
   blockquote p { margin: 0; }
+  pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px;
+        overflow-x: auto; font-size: 14px; line-height: 1.5; margin: 0 0 12px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
   .muted { color: var(--text-2); font-size: 13px; }
   footer { color: var(--text-2); font-size: 14px; text-align: center; margin-top: 32px; }
   @media (max-width: 640px) { .story { grid-template-columns: 1fr; } .story img { max-width: 200px; } }
@@ -69,6 +72,28 @@
     </div>
   </section>
 
+  <section class="card" id="quick-start">
+    <h2>🚀 Quick start</h2>
+    <p>Close OBS, then run these as your normal user. The installer finds your system and sets everything up.</p>
+<pre><code>git clone https://github.com/learnlinuxforwork/OBS.git ~/OBS
+cd ~/OBS
+./setup/install.sh
+./setup/check.sh</code></pre>
+    <p class="muted">No Intel GPU? Add <code>--cpu-encoder</code>. Want OBS as a webcam in video calls? Add <code>--virtual-camera</code>.
+       Then connect YouTube under <strong>Settings → Stream</strong> and pick your screen in the <strong>Screen Capture</strong> source.</p>
+  </section>
+
+  <section class="card" id="supported">
+    <h2>✅ Supported distributions</h2>
+    <p>Built and tested for these four systems only (64-bit Intel/AMD). On anything else, the installer stops before changing anything.</p>
+    <ul>
+      <li>🟠 <strong>Ubuntu 26.04 LTS</strong>: tested on the reference laptop</li>
+      <li>🔴 <strong>Red Hat Enterprise Linux 10.2</strong></li>
+      <li>🟢 <strong>Rocky Linux 10</strong></li>
+      <li>🔵 <strong>NixOS 26.05</strong></li>
+    </ul>
+  </section>
+
   <section class="card">
     <h2>📦 What's inside</h2>
     <ul>
@@ -76,7 +101,9 @@
       <li>🎙️ A clean mic chain: noise suppression, gain, compressor and limiter, about −17 LUFS</li>
       <li>📷 A lag-free webcam setup (MJPEG 1080p60, in lip sync)</li>
       <li>🔐 A config backup with no logins or stream keys, plus a one-command restore</li>
-      <li>🐧 Setup scripts for Ubuntu 26.04 LTS, RHEL 10.2 and Rocky Linux 10</li>
+      <li>📹 Optional OBS Virtual Camera, to use OBS as your webcam in Zoom, Teams or Meet</li>
+      <li>✅ A one-command check that your GPU, webcam and mic are ready to record</li>
+      <li>🐧 One installer for Ubuntu 26.04 LTS, RHEL 10.2, Rocky Linux 10 and NixOS 26.05</li>
     </ul>
   </section>
 

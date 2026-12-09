@@ -16,55 +16,85 @@ One command installs OBS and the Intel GPU drivers, then restores every setting.
 
 ---
 
-## Supported operating systems
+## ✅ Supported distributions
 
-| Operating system | Setup script | How OBS is installed | Status |
-|---|---|---|---|
-| **Ubuntu 26.04 LTS** | `setup/ubuntu-26.04.sh` | Official OBS PPA (`ppa:obsproject/obs-studio`) | ✅ Tested on this machine |
-| **Red Hat Enterprise Linux 10.2** | `setup/rhel-rocky-10.sh` | Flatpak from Flathub | ⚠️ Not yet tested on real hardware |
-| **Rocky Linux 10** | `setup/rhel-rocky-10.sh` | Flatpak from Flathub | ⚠️ Not yet tested on real hardware |
+These scripts are built and tested for **these four systems only**, on 64-bit Intel/AMD (x86_64) computers. On anything else, they stop before installing anything.
 
-Other versions and other distros are not supported. The scripts check the OS and stop if it doesn't match.
+| | Operating system | How OBS is installed | Status |
+|:-:|---|---|---|
+| 🟠 | **Ubuntu 26.04 LTS** | Official OBS PPA (`ppa:obsproject/obs-studio`) | ✅ Tested on the reference laptop |
+| 🔴 | **Red Hat Enterprise Linux 10.2** (or newer 10.x) | Flatpak from Flathub | ✅ Supported · 🧪 real-hardware test pending |
+| 🟢 | **Rocky Linux 10** | Flatpak from Flathub | ✅ Supported · 🧪 real-hardware test pending |
+| 🔵 | **NixOS 26.05** (or newer) | NixOS module (`programs.obs-studio`) + `nixos-rebuild switch` | ✅ Supported · 🧪 real-hardware test pending |
 
-## Quick start (new install)
+> [!NOTE]
+> Ubuntu 24.04, RHEL 9, Rocky 9, NixOS 25.11, Fedora, Debian, Arch and other systems are **not supported**.
+> RHEL must be registered with Red Hat (`sudo rhc connect`) so it can download packages.
 
-**1. Get the repo.**
+---
+
+## 🚀 Quick start
+
+**1. Get the repo.** Close OBS first if it's open.
 
 ```bash
 git clone https://github.com/learnlinuxforwork/OBS.git ~/OBS
 cd ~/OBS
 ```
 
-**2. Run the script for your OS.** Make sure OBS is closed first.
+No git? Download the [ZIP](https://github.com/learnlinuxforwork/OBS/archive/refs/heads/main.zip) instead. Or [fork it](https://github.com/learnlinuxforwork/OBS/fork) to make your own copy.
+
+**2. Run the installer.** It finds your system and runs the right setup:
 
 ```bash
-./setup/ubuntu-26.04.sh
+./setup/install.sh
 ```
+
+**3. Check that everything is ready:**
 
 ```bash
-./setup/rhel-rocky-10.sh
+./setup/check.sh
 ```
 
-**3. Open OBS.** On RHEL or Rocky, start it with `flatpak run com.obsproject.Studio`.
+**4. Open OBS.** On RHEL or Rocky, start it from the app menu or with `flatpak run com.obsproject.Studio`.
 
-**4. Finish two steps by hand.** Logins aren't stored in this repo, so you need to:
+**5. Finish two steps by hand.** Logins aren't stored in this repo, so you need to:
 - connect YouTube under **Settings → Stream**
 - choose your screen in the **Screen Capture** source when OBS asks
 
-If the Intel GPU encoder isn't detected, rerun the script with `--cpu-encoder`. That records with x264 on the CPU instead.
+## ⚙️ Options and commands
 
-## What each script does
+| Command | What it does |
+|---|---|
+| `./setup/install.sh` | Install OBS, the Intel GPU drivers and every setting |
+| `./setup/install.sh --cpu-encoder` | Record with x264 on the CPU (no Intel GPU, or QuickSync not found) |
+| `./setup/install.sh --virtual-camera` | Also set up the **OBS Virtual Camera**, to use OBS as a webcam in Zoom, Teams or Meet |
+| `./setup/check.sh` | Check the OS, OBS, GPU encoder, webcam, mic and settings. Changes nothing |
+| `./setup/restore-config.sh <dir>` | Restore only the settings, without installing anything |
+| `./setup/uninstall.sh` | Remove OBS. Your settings are kept |
+| `./setup/uninstall.sh --purge` | Remove OBS and its settings (backed up to your home folder first) |
 
-| Step | Ubuntu 26.04 | RHEL 10.2 / Rocky 10 |
-|---|---|---|
-| Installs OBS | `obs-studio` from the OBS PPA | `com.obsproject.Studio` from Flathub |
-| Installs Intel GPU encoding | `intel-media-va-driver-non-free`, `libmfx-gen1.2` | Flatpak `org.freedesktop.Platform.VAAPI.Intel` extension |
-| Config location | `~/.config/obs-studio` | `~/.var/app/com.obsproject.Studio/config/obs-studio` |
-| Audio encoder | FDK AAC 320 kbps | FFmpeg AAC 320 kbps (Flatpak OBS has no FDK) |
-| Keeps existing logins | Yes | Yes |
-| Backs up the old config first | Yes, to `~/obs-config-before-restore-*.tar.gz` | Yes, to `~/obs-config-before-restore-*.tar.gz` |
+You can still run the script for your system directly: `setup/ubuntu-26.04.sh`, `setup/rhel-rocky-10.sh` or `setup/nixos-26.05.sh`.
 
-## The backup file
+## 🧰 What each script does
+
+| Step | Ubuntu 26.04 | RHEL 10.2 / Rocky 10 | NixOS 26.05 |
+|---|---|---|---|
+| Installs OBS | `obs-studio` from the OBS PPA | `com.obsproject.Studio` from Flathub | `programs.obs-studio` in [`nixos/obs.nix`](nixos/obs.nix) |
+| Intel GPU encoding | `intel-media-va-driver-non-free`, `libmfx-gen1.2` | Flatpak `org.freedesktop.Platform.VAAPI.Intel` extension | `intel-media-driver`, `vpl-gpu-rt` |
+| Tools for checking | `vainfo`, `v4l-utils` | `libva-utils`, `v4l-utils` | `libva-utils`, `v4l-utils` |
+| Virtual camera (`--virtual-camera`) | `v4l2loopback-dkms` | `akmod-v4l2loopback` (EPEL + RPM Fusion) | `programs.obs-studio.enableVirtualCamera` |
+| Config location | `~/.config/obs-studio` | `~/.var/app/com.obsproject.Studio/config/obs-studio` | `~/.config/obs-studio` |
+| Audio encoder | FDK AAC 320 kbps | FFmpeg AAC 320 kbps (Flatpak OBS has no FDK) | FDK AAC 320 kbps |
+| Keeps existing logins | Yes | Yes | Yes |
+| Backs up the old config first | Yes | Yes | Yes, plus `configuration.nix` |
+
+On NixOS, change your choices later in `/etc/nixos/obs-settings.nix`, then run `sudo nixos-rebuild switch`.
+
+> [!TIP]
+> **Secure Boot and the virtual camera:** on Ubuntu, the virtual camera's kernel module must be signed. Ubuntu asks you to set a one-time password, then to confirm it in a blue *MOK management* screen on the next boot.
+
+## 💾 The backup file
 
 `backup/obs-config-backup-2026-10-04-nosecrets.tar.gz` is a full copy of the working config, with secrets removed.
 
@@ -87,7 +117,7 @@ You can also restore it on its own, without installing anything:
 ./setup/restore-config.sh ~/.config/obs-studio
 ```
 
-## Hardware this is tuned for
+## 🖥️ Hardware this is tuned for
 
 | Part | Details |
 |---|---|
@@ -100,7 +130,7 @@ You can also restore it on its own, without installing anything:
 
 The mic and webcam sources point at the NexiGo by its device name. With a different camera or mic, reselect them in the source properties.
 
-## Settings
+## 🎬 Settings
 
 | Area | Setting |
 |---|---|
@@ -112,14 +142,14 @@ The mic and webcam sources point at the NexiGo by its device name. With a differ
 | Mic level | Mixer at 0 dB, about −17 LUFS with peaks around −3 dBFS |
 | Webcam | V4L2 source, **MJPEG 1920×1080 @ 60 fps**, buffering off |
 
-## Lessons learned
+## 💡 Lessons learned
 
 - **No GPU encoding:** OBS only offered x264 until the Intel media driver was installed. The Iris Xe can encode H.264 and HEVC in hardware, but not AV1.
 - **QuickSync quality ignored:** OBS reads `qpi`/`qpp`/`qpb` from the encoder settings, not `cqp`. Setting only `cqp` silently gives quality 23.
 - **Choppy audio:** a default noise gate stacked with an expander kept cutting in and out on the mic's background noise. Fixed by switching to RNNoise → gain → compressor → limiter.
 - **Laggy webcam and lip sync off:** uncompressed 1080p over USB 2.0 tops out at 5 fps. Switching to MJPEG gives 60 fps, and the measured sync offset dropped to within ±30 ms.
 
-## Contributors
+## 👥 Contributors
 
 | Contributor | Role |
 |---|---|

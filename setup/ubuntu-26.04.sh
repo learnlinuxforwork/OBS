@@ -2,26 +2,45 @@
 # Ubuntu 26.04 LTS: install OBS (official OBS PPA) + Intel GPU encoding drivers,
 # then restore the OBS config. Run as your normal user (it uses sudo).
 #
-#   ./setup/ubuntu-26.04.sh [--cpu-encoder]
+#   ./setup/ubuntu-26.04.sh [--cpu-encoder] [--virtual-camera]
 set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/os-check.sh"
+os_check
+[ "$OS_KIND" = ubuntu ] || { echo "This script is for Ubuntu 26.04. Use ./setup/install.sh instead." >&2; exit 1; }
 
-. /etc/os-release
-if [ "${ID:-}" != "ubuntu" ] || [ "${VERSION_ID:-}" != "26.04" ]; then
-    echo "This script is for Ubuntu 26.04 (found: ${PRETTY_NAME:-unknown})." >&2
-    exit 1
-fi
+VCAM=0; RESTORE_ARGS=()
+for a in "$@"; do
+    case "$a" in
+        --virtual-camera) VCAM=1 ;;
+        --cpu-encoder)    RESTORE_ARGS+=("$a") ;;
+        *) echo "unknown option: $a" >&2; exit 2 ;;
+    esac
+done
 
 sudo apt-get update
 sudo apt-get install -y software-properties-common
 sudo add-apt-repository -y multiverse          # intel-media-va-driver-non-free
 sudo add-apt-repository -y ppa:obsproject/obs-studio
 sudo apt-get update
-sudo apt-get install -y obs-studio ffmpeg \
-    intel-media-va-driver-non-free libmfx-gen1.2 vainfo
+sudo apt-get install -y obs-studio ffmpeg python3 \
+    intel-media-va-driver-non-free libmfx-gen1.2 vainfo v4l-utils pipewire-pulse
 
-"$(dirname "$0")/restore-config.sh" "$HOME/.config/obs-studio" "$@"
+if [ "$VCAM" = 1 ]; then
+    # OBS Virtual Camera. With Secure Boot on, Ubuntu asks you to set a
+    # one-time password and confirm it in the blue MOK screen at the next boot.
+    sudo apt-get install -y v4l2loopback-dkms
+    echo 'options v4l2loopback devices=1 video_nr=10 card_label="OBS Virtual Camera" exclusive_caps=1' |
+        sudo tee /etc/modprobe.d/obs-virtual-camera.conf >/dev/null
+    echo v4l2loopback | sudo tee /etc/modules-load.d/obs-virtual-camera.conf >/dev/null
+    sudo modprobe v4l2loopback || echo "Note: the virtual camera loads after a reboot."
+fi
+
+"$HERE/restore-config.sh" "$HOME/.config/obs-studio" "${RESTORE_ARGS[@]}"
 
 echo
 echo "Hardware encoders found by the Intel driver:"
 vainfo 2>/dev/null | grep -E 'VAProfile(H264|HEVC).*EncSlice' | head -4 || \
     echo "  none - rerun with --cpu-encoder to record with x264 instead"
+echo
+echo "Check everything with:  ./setup/check.sh"
