@@ -20,11 +20,18 @@ done
 
 sudo apt-get update
 sudo apt-get install -y software-properties-common
-sudo add-apt-repository -y multiverse          # intel-media-va-driver-non-free
-sudo add-apt-repository -y ppa:obsproject/obs-studio
+[ "$ARCH" = x86_64 ] && sudo add-apt-repository -y multiverse   # intel-media-va-driver-non-free
+# The OBS project's PPA only builds for x86_64; ARM uses Ubuntu's own OBS.
+[ "$ARCH" = x86_64 ] && sudo add-apt-repository -y ppa:obsproject/obs-studio
 sudo apt-get update
-sudo apt-get install -y obs-studio ffmpeg python3 \
-    intel-media-va-driver-non-free libmfx-gen1.2 vainfo v4l-utils pipewire-pulse
+sudo apt-get install -y obs-studio ffmpeg python3 vainfo v4l-utils pipewire-pulse
+if [ "$ARCH" = x86_64 ]; then
+    # Intel QuickSync encoding (Intel GPUs only, x86_64 only)
+    sudo apt-get install -y intel-media-va-driver-non-free libmfx-gen1.2
+else
+    echo "ARM computer: no Intel QuickSync, so OBS will record with x264 on the CPU."
+    [[ " ${RESTORE_ARGS[*]} " == *" --cpu-encoder "* ]] || RESTORE_ARGS+=(--cpu-encoder)
+fi
 
 if [ "$VCAM" = 1 ]; then
     # OBS Virtual Camera. With Secure Boot on, Ubuntu asks you to set a

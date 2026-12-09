@@ -18,10 +18,24 @@ One command installs OBS and the Intel GPU drivers, then restores every setting.
 
 ## ✅ Supported distributions
 
-These scripts are built and tested for **these four systems only**, on 64-bit Intel/AMD (x86_64) computers. On anything else, they stop before installing anything.
+These scripts are built and tested for **these four systems only**. On anything else, they stop before installing anything.
 
-| | Operating system | How OBS is installed | Status |
-|:-:|---|---|---|
+| | Operating system | Intel/AMD (x86_64) | ARM (aarch64) | How OBS is installed |
+|:-:|---|:-:|:-:|---|
+| 🟠 | **Ubuntu 26.04 LTS** | ✅ | ✅ | OBS PPA on Intel/AMD, Ubuntu's own OBS on ARM |
+| 🔴 | **Red Hat Enterprise Linux 10.2** (or newer 10.x) | ✅ | ❌ | Flatpak from Flathub |
+| 🟢 | **Rocky Linux 10** | ✅ | ❌ | Flatpak from Flathub |
+| 🔵 | **NixOS 26.05** (or newer) | ✅ | ✅ | NixOS module (`programs.obs-studio`) |
+
+**How it's tested:** the Ubuntu setup is tested on the reference laptop. Every setup is also tested in clean Docker containers of each system, on both Intel/AMD and ARM: the full install, `check.sh`, the restored settings and `uninstall.sh` (NixOS: the module is evaluated and built with Nix). Containers have no webcam, mic or GPU, so those checks only run on real hardware.
+
+> [!NOTE]
+> **ARM computers** have no Intel QuickSync, so OBS records with x264 on the CPU (set up for you).
+> **RHEL and Rocky on ARM aren't supported:** Flathub only builds OBS for x86_64, and EPEL and RPM Fusion don't package it. On ARM, use Ubuntu or NixOS.
+> Ubuntu 24.04, RHEL 9, Rocky 9, NixOS 25.11, Fedora, Debian, Arch and other systems are **not supported**.
+> RHEL must be registered with Red Hat (`sudo rhc connect`) so it can download packages.
+
+---|---|---|
 | 🟠 | **Ubuntu 26.04 LTS** | Official OBS PPA (`ppa:obsproject/obs-studio`) | ✅ Tested on the reference laptop |
 | 🔴 | **Red Hat Enterprise Linux 10.2** (or newer 10.x) | Flatpak from Flathub | ✅ Supported · 🧪 real-hardware test pending |
 | 🟢 | **Rocky Linux 10** | Flatpak from Flathub | ✅ Supported · 🧪 real-hardware test pending |
@@ -67,7 +81,7 @@ No git? Download the [ZIP](https://github.com/learnlinuxforwork/OBS/archive/refs
 | Command | What it does |
 |---|---|
 | `./setup/install.sh` | Install OBS, the Intel GPU drivers and every setting |
-| `./setup/install.sh --cpu-encoder` | Record with x264 on the CPU (no Intel GPU, or QuickSync not found) |
+| `./setup/install.sh --cpu-encoder` | Record with x264 on the CPU (no Intel GPU, or QuickSync not found). Automatic on ARM |
 | `./setup/install.sh --virtual-camera` | Also set up the **OBS Virtual Camera**, to use OBS as a webcam in Zoom, Teams or Meet |
 | `./setup/check.sh` | Check the OS, OBS, GPU encoder, webcam, mic and settings. Changes nothing |
 | `./setup/restore-config.sh <dir>` | Restore only the settings, without installing anything |
@@ -80,9 +94,9 @@ You can still run the script for your system directly: `setup/ubuntu-26.04.sh`, 
 
 | Step | Ubuntu 26.04 | RHEL 10.2 / Rocky 10 | NixOS 26.05 |
 |---|---|---|---|
-| Installs OBS | `obs-studio` from the OBS PPA | `com.obsproject.Studio` from Flathub | `programs.obs-studio` in [`nixos/obs.nix`](nixos/obs.nix) |
-| Intel GPU encoding | `intel-media-va-driver-non-free`, `libmfx-gen1.2` | Flatpak `org.freedesktop.Platform.VAAPI.Intel` extension | `intel-media-driver`, `vpl-gpu-rt` |
-| Tools for checking | `vainfo`, `v4l-utils` | `libva-utils`, `v4l-utils` | `libva-utils`, `v4l-utils` |
+| Installs OBS | `obs-studio` from the OBS PPA (ARM: from Ubuntu) | `com.obsproject.Studio` from Flathub | `programs.obs-studio` in [`nixos/obs.nix`](nixos/obs.nix) |
+| Intel GPU encoding (x86_64) | `intel-media-va-driver-non-free`, `libmfx-gen1.2` | Flatpak `org.freedesktop.Platform.VAAPI.Intel` extension | `intel-media-driver`, `vpl-gpu-rt` |
+| Tools for checking | `vainfo`, `v4l-utils` | `v4l-utils` (from CodeReady Builder) | `libva-utils`, `v4l-utils` |
 | Virtual camera (`--virtual-camera`) | `v4l2loopback-dkms` | `akmod-v4l2loopback` (EPEL + RPM Fusion) | `programs.obs-studio.enableVirtualCamera` |
 | Config location | `~/.config/obs-studio` | `~/.var/app/com.obsproject.Studio/config/obs-studio` | `~/.config/obs-studio` |
 | Audio encoder | FDK AAC 320 kbps | FFmpeg AAC 320 kbps (Flatpak OBS has no FDK) | FDK AAC 320 kbps |

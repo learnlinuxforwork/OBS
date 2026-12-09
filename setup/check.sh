@@ -33,14 +33,15 @@ else
 fi
 
 if [ -f "$CONF/basic/profiles/Untitled/basic.ini" ]; then
-    enc=$(awk -F= '/^RecEncoder=/{print $2; exit}' "$CONF/basic/profiles/Untitled/basic.ini")
+    # The recording encoder lives in the [AdvOut] section (Advanced output mode).
+    enc=$(awk -F= '/^\[/{sec=$0} sec=="[AdvOut]" && /^RecEncoder=/{print $2; exit}' "$CONF/basic/profiles/Untitled/basic.ini")
     ok "Settings restored ($CONF, recording encoder: ${enc:-unknown})"
 else
     fail "Settings not restored: run ./setup/install.sh"
     enc=""
 fi
 
-if command -v vainfo >/dev/null; then
+if [ "$ARCH" != aarch64 ] && command -v vainfo >/dev/null; then
     if vainfo 2>/dev/null | grep -q 'VAProfileH264.*EncSlice'; then
         ok "Intel QuickSync H.264 hardware encoder found"
     elif [ "$enc" = obs_x264 ]; then
@@ -48,8 +49,15 @@ if command -v vainfo >/dev/null; then
     else
         fail "No hardware H.264 encoder: rerun ./setup/install.sh --cpu-encoder"
     fi
+elif [ "$ARCH" = aarch64 ]; then
+    if [ "$enc" = obs_x264 ]; then ok "ARM computer: OBS records with x264 (CPU)"
+    else fail "ARM computer, but OBS isn't set to x264: rerun ./setup/install.sh --cpu-encoder"; fi
+elif log=$(ls -t "$CONF"/logs/* 2>/dev/null | head -1) && [ -n "$log" ]; then
+    if grep -q 'QuickSync H.264' "$log"; then ok "OBS found the QuickSync H.264 encoder (from its last log)"
+    elif [ "$enc" = obs_x264 ]; then ok "OBS is set to x264 (CPU)"
+    else warn "OBS's last log doesn't mention QuickSync: if recording fails, rerun with --cpu-encoder"; fi
 else
-    warn "vainfo not installed, so the GPU encoder can't be checked"
+    warn "Can't check the GPU encoder yet: open OBS once, then run this check again"
 fi
 
 cams=$(ls /dev/video* 2>/dev/null | wc -l)

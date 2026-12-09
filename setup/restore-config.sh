@@ -30,7 +30,12 @@ fi
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-tar -xzf "$BACKUP" -C "$TMP"
+# Unpack with Python's tarfile 'data' filter: refuses paths outside $TMP.
+python3 - "$BACKUP" "$TMP" <<'EOF'
+import sys, tarfile
+with tarfile.open(sys.argv[1]) as t:
+    t.extractall(sys.argv[2], filter='data')
+EOF
 NEW="$TMP/obs-studio"
 
 # Fill in this user's home folder

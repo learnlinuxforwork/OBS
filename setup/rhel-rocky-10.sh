@@ -10,6 +10,13 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 os_check
 case "$OS_KIND" in rhel|rocky) ;; *) echo "This script is for RHEL 10.2 or Rocky Linux 10. Use ./setup/install.sh instead." >&2; exit 1 ;; esac
 
+if [ "$ARCH" = aarch64 ]; then
+    echo "OBS isn't available for RHEL or Rocky Linux on ARM (aarch64):" >&2
+    echo "Flathub only builds OBS for x86_64, and EPEL and RPM Fusion don't package it." >&2
+    echo "On an ARM computer, use Ubuntu 26.04 or NixOS 26.05 instead; both are supported." >&2
+    exit 1
+fi
+
 VCAM=0; RESTORE_ARGS=(--flatpak)
 for a in "$@"; do
     case "$a" in
@@ -26,7 +33,16 @@ if [ "$OS_KIND" = rhel ] && ! sudo subscription-manager status >/dev/null 2>&1 &
 fi
 
 APP=com.obsproject.Studio
-sudo dnf install -y flatpak python3 libva-utils v4l-utils pipewire xdg-desktop-portal
+sudo dnf install -y flatpak python3 pipewire xdg-desktop-portal
+
+# Webcam tools (v4l2-ctl, used by check.sh) live in CodeReady Builder (CRB).
+# Optional: OBS works without them. (EL10 has no vainfo package.)
+if [ "$OS_KIND" = rocky ]; then
+    sudo dnf install -y dnf-plugins-core && sudo dnf config-manager --set-enabled crb || true
+else
+    sudo subscription-manager repos --enable "codeready-builder-for-rhel-10-$ARCH-rpms" || true
+fi
+sudo dnf install -y v4l-utils || echo "Note: v4l-utils isn't available; ./setup/check.sh will skip the webcam format check."
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak install --user -y --noninteractive flathub "$APP"
 

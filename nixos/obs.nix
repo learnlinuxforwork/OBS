@@ -31,7 +31,8 @@ in
       enable = true;
       enableVirtualCamera = cfg.virtualCamera;
     };
-    hardware.graphics = lib.mkIf (!cfg.cpuEncoder) {
+    # Intel QuickSync is x86_64-only; ARM computers record with x264.
+    hardware.graphics = lib.mkIf (!cfg.cpuEncoder && pkgs.stdenv.hostPlatform.isx86_64) {
       enable = true;
       extraPackages = with pkgs; [ intel-media-driver vpl-gpu-rt ];
     };

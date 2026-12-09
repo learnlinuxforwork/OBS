@@ -4,6 +4,7 @@
 #
 # Supported (and the only systems these scripts are tested on):
 #   Ubuntu 26.04 LTS · RHEL 10.2 or newer 10.x · Rocky Linux 10.x · NixOS 26.05 or newer
+#   on x86_64 (Intel/AMD) or aarch64 (ARM). Sets ARCH to x86_64 or aarch64.
 
 os_check() {
     # shellcheck disable=SC1091
@@ -22,10 +23,11 @@ os_check() {
         echo "Supported: Ubuntu 26.04 LTS, RHEL 10.2, Rocky Linux 10, NixOS 26.05." >&2
         exit 1
     fi
-    if [ "$(uname -m)" != x86_64 ]; then
-        echo "Only x86_64 is supported (found: $(uname -m))." >&2
-        exit 1
-    fi
+    ARCH="$(uname -m)"
+    case "$ARCH" in
+        x86_64|aarch64) ;;
+        *) echo "Only x86_64 (Intel/AMD) and aarch64 (ARM) are supported (found: $ARCH)." >&2; exit 1 ;;
+    esac
     if [ "$(id -u)" -eq 0 ]; then
         echo "Run this as your normal user, not root. It uses sudo when it needs to." >&2
         exit 1

@@ -20,6 +20,11 @@ for a in "$@"; do
     esac
 done
 
+if [ "$ARCH" = aarch64 ] && [ "$CPU" = false ]; then
+    echo "ARM computer: no Intel QuickSync, so OBS will record with x264 on the CPU."
+    CPU=true; RESTORE_ARGS+=(--cpu-encoder)
+fi
+
 NIXOS_DIR=/etc/nixos
 CONF="$NIXOS_DIR/configuration.nix"
 [ -f "$CONF" ] || { echo "No $CONF found. Import nixos/obs.nix in your config by hand." >&2; exit 1; }

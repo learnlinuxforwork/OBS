@@ -16,7 +16,7 @@ case "$OS_KIND" in
         sudo add-apt-repository -y --remove ppa:obsproject/obs-studio || true
         CONF="$HOME/.config/obs-studio" ;;
     rhel|rocky)
-        flatpak uninstall --user -y "$APP" || true
+        command -v flatpak >/dev/null && flatpak uninstall --user -y "$APP" || true
         sudo dnf remove -y akmod-v4l2loopback 2>/dev/null || true
         CONF="$HOME/.var/app/$APP/config/obs-studio" ;;
     nixos)
