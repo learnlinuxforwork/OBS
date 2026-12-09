@@ -3,12 +3,13 @@
 My OBS Studio setup for recording 1080p60 videos to upload to YouTube.
 One command installs OBS and the Intel GPU drivers, then restores every setting.
 
-## 🔒 Access, license and terms
+## 📜 License and terms
 
-> [!IMPORTANT]
-> **This repository is private.** To request access, contact **Shea's Tech** at [school@sheastech.io](mailto:school@sheastech.io).
+> [!NOTE]
+> **This repository is public.** Download it, or [fork it](https://github.com/learnlinuxforwork/OBS/fork) to make your own copy on GitHub.
+> Questions: contact **Shea's Tech** at [school@sheastech.io](mailto:school@sheastech.io).
 >
-> - **License:** GNU AGPL v3.0 or later. See [learnlinuxforwork.com/license](https://learnlinuxforwork.com/license).
+> - **License:** [GNU AGPL v3.0 or later](LICENSE). See also [learnlinuxforwork.com/license](https://learnlinuxforwork.com/license).
 > - **Terms and conditions:** by using this project you agree to the [Learn Linux for Work terms](https://learnlinuxforwork.com/terms).
 > - **Support:** [Support Learn Linux for Work](https://pay.sheastech.io/b/aEU039dindBv6UU14l). An open source project of Shea's Tech, LLC.
 > - **Links:** [Learn Linux for Work Linktree](https://linktr.ee/learnlinuxforwork) · [Shea's Tech Linktree](https://linktr.ee/sheastech)
