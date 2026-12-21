@@ -28,6 +28,9 @@ case "$OS_KIND" in
         sudo rm -f /etc/nixos/obs.nix /etc/nixos/obs-settings.nix
         CONF="$HOME/.config/obs-studio" ;;
 esac
+rm -rf "$HOME/.config/obs-studio/plugins/obs-backgroundremoval"
+[ "$OS_KIND" = rhel ] || [ "$OS_KIND" = rocky ] && command -v flatpak >/dev/null &&
+    flatpak uninstall --user -y com.obsproject.Studio.Plugin.BackgroundRemoval 2>/dev/null || true
 sudo rm -f /etc/modprobe.d/obs-virtual-camera.conf /etc/modules-load.d/obs-virtual-camera.conf
 
 if [ "$PURGE" = 1 ] && [ -d "$CONF" ]; then

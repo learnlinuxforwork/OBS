@@ -24,7 +24,7 @@ sudo apt-get install -y software-properties-common
 # The OBS project's PPA only builds for x86_64; ARM uses Ubuntu's own OBS.
 [ "$ARCH" = x86_64 ] && sudo add-apt-repository -y ppa:obsproject/obs-studio
 sudo apt-get update
-sudo apt-get install -y obs-studio ffmpeg python3 vainfo v4l-utils pipewire-pulse
+sudo apt-get install -y obs-studio ffmpeg python3 vainfo v4l-utils pipewire-pulse curl
 if [ "$ARCH" = x86_64 ]; then
     # Intel QuickSync encoding (Intel GPUs only, x86_64 only)
     sudo apt-get install -y intel-media-va-driver-non-free libmfx-gen1.2
@@ -42,6 +42,10 @@ if [ "$VCAM" = 1 ]; then
     echo v4l2loopback | sudo tee /etc/modules-load.d/obs-virtual-camera.conf >/dev/null
     sudo modprobe v4l2loopback || echo "Note: the virtual camera loads after a reboot."
 fi
+
+# Webcam background removal (black background). Installed per user, not with apt:
+# its .deb would make apt remove the PPA's OBS (see the script for why).
+"$HERE/install-background-removal.sh" "$HOME/.config/obs-studio"
 
 "$HERE/restore-config.sh" "$HOME/.config/obs-studio" "${RESTORE_ARGS[@]}"
 
