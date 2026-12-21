@@ -30,6 +30,8 @@ in
     programs.obs-studio = {
       enable = true;
       enableVirtualCamera = cfg.virtualCamera;
+      # Webcam background removal (black background behind the webcam).
+      plugins = [ pkgs.obs-studio-plugins.obs-backgroundremoval ];
     };
     # Intel QuickSync is x86_64-only; ARM computers record with x264.
     hardware.graphics = lib.mkIf (!cfg.cpuEncoder && pkgs.stdenv.hostPlatform.isx86_64) {

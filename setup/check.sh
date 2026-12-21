@@ -76,6 +76,15 @@ else
     warn "No webcam found: plug it in"
 fi
 
+if [ -f "$CONF/plugins/obs-backgroundremoval/bin/64bit/obs-backgroundremoval.so" ] ||
+   ls /usr/lib/*/obs-plugins/obs-backgroundremoval.so >/dev/null 2>&1 ||
+   flatpak info --user com.obsproject.Studio.Plugin.BackgroundRemoval >/dev/null 2>&1 ||
+   grep -qs obs-backgroundremoval /etc/nixos/obs.nix; then
+    ok "Background removal plugin installed (black webcam background)"
+else
+    warn "Background removal plugin missing: rerun ./setup/install.sh"
+fi
+
 if command -v pactl >/dev/null && pactl list short sources 2>/dev/null | grep -vq monitor; then
     ok "Microphone found"
 else

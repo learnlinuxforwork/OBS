@@ -96,6 +96,7 @@ You can still run the script for your system directly: `setup/ubuntu-26.04.sh`, 
 |---|---|---|---|
 | Installs OBS | `obs-studio` from the OBS PPA (ARM: from Ubuntu) | `com.obsproject.Studio` from Flathub | `programs.obs-studio` in [`nixos/obs.nix`](nixos/obs.nix) |
 | Intel GPU encoding (x86_64) | `intel-media-va-driver-non-free`, `libmfx-gen1.2` | Flatpak `org.freedesktop.Platform.VAAPI.Intel` extension | `intel-media-driver`, `vpl-gpu-rt` |
+| Webcam background removal | `obs-backgroundremoval` 2.1.0, unpacked into `~/.config/obs-studio/plugins` (checksum-verified; never through apt) | Flatpak `com.obsproject.Studio.Plugin.BackgroundRemoval` extension | `obs-studio-plugins.obs-backgroundremoval` |
 | Tools for checking | `vainfo`, `v4l-utils` | `v4l-utils` (from CodeReady Builder) | `libva-utils`, `v4l-utils` |
 | Virtual camera (`--virtual-camera`) | `v4l2loopback-dkms` | `akmod-v4l2loopback` (EPEL + RPM Fusion) | `programs.obs-studio.enableVirtualCamera` |
 | Config location | `~/.config/obs-studio` | `~/.var/app/com.obsproject.Studio/config/obs-studio` | `~/.config/obs-studio` |
@@ -110,11 +111,12 @@ On NixOS, change your choices later in `/etc/nixos/obs-settings.nix`, then run `
 
 ## 💾 The backup file
 
-`backup/obs-config-backup-2026-10-04-nosecrets.tar.gz` is a full copy of the working config, with secrets removed.
+`backup/obs-config-backup-2026-12-20-nosecrets.tar.gz` is a full copy of the working config, with secrets removed.
 
 It contains:
 - the profile and recording settings
 - the scene, mic filters and webcam source
+- the webcam's Background Removal filter and the black panel behind it
 - the UI layout and plugin settings
 
 Removed for safety:
@@ -154,7 +156,8 @@ The mic and webcam sources point at the NexiGo by its device name. With a differ
 | Audio | 320 kbps AAC, 48 kHz stereo |
 | Mic filters | RNNoise noise suppression → Gain +15.5 dB → Compressor (4:1, −18 dB) → Limiter (−1 dB) |
 | Mic level | Mixer at 0 dB, about −17 LUFS with peaks around −3 dBFS |
-| Webcam | V4L2 source, **MJPEG 1920×1080 @ 60 fps**, buffering off |
+| Webcam | V4L2 source, **MJPEG 1920×1080 @ 60 fps**, buffering off, 60-frame reset timeout |
+| Webcam background | **Background Removal** filter (on by default) over a black panel the size of the webcam, so your background shows as solid black. Turn it off with the eye icon next to the filter in the Webcam's **Filters** window |
 
 ## 💡 Lessons learned
 
@@ -162,6 +165,8 @@ The mic and webcam sources point at the NexiGo by its device name. With a differ
 - **QuickSync quality ignored:** OBS reads `qpi`/`qpp`/`qpb` from the encoder settings, not `cqp`. Setting only `cqp` silently gives quality 23.
 - **Choppy audio:** a default noise gate stacked with an expander kept cutting in and out on the mic's background noise. Fixed by switching to RNNoise → gain → compressor → limiter.
 - **Laggy webcam and lip sync off:** uncompressed 1080p over USB 2.0 tops out at 5 fps. Switching to MJPEG gives 60 fps, and the measured sync offset dropped to within ±30 ms.
+- **Background removal plugin removed OBS:** `apt install ./obs-backgroundremoval_*.deb` depends on Ubuntu's `libobs0t64`, which conflicts with the OBS PPA's `obs-studio`, so apt quietly uninstalled OBS. The setup now unpacks just the plugin library into the per-user plugin folder instead.
+- **Webcam showed nothing (0 frames):** some USB webcams take about half a second to send their first MJPEG frame, but OBS's auto-reset fired after 5 frame periods (166 ms) and restarted the camera forever. Raising the reset timeout to 60 frames fixed it.
 
 ## 👥 Contributors
 

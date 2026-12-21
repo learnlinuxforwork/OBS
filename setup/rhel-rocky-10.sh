@@ -56,6 +56,10 @@ if [ -n "$ver" ]; then
         echo "Note: could not install the Intel VA-API extension ($ver)."
 fi
 
+# Webcam background removal (black background), as a Flatpak extension.
+flatpak install --user -y --noninteractive flathub com.obsproject.Studio.Plugin.BackgroundRemoval ||
+    echo "Note: could not install the background removal plugin."
+
 # Let the Flatpak see webcams and the virtual camera (/dev/video*).
 flatpak override --user --device=all "$APP"
 
